@@ -25,4 +25,22 @@
         </createTable>
     </changeSet>
 
+    <changeSet id="2" author="student">
+        <createTable tableName="rule_stats">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="rule_id" type="UUID">
+                <constraints nullable="false" unique="true"
+                             foreignKeyName="fk_rule_stats_rule"
+                             referencedTableName="dynamic_rules"
+                             referencedColumnNames="id"
+                             deleteCascade="true"/>
+            </column>
+            <column name="count" type="BIGINT" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+
 </databaseChangeLog>
