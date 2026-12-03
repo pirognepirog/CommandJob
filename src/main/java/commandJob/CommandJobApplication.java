@@ -4,10 +4,12 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.cache.annotation.EnableCaching;
 import org.springframework.context.annotation.Bean;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 @SpringBootApplication
+@EnableCaching
 public class CommandJobApplication {
     public static void main(String[] args) {
         SpringApplication.run(CommandJobApplication.class, args);
@@ -24,19 +26,37 @@ public class CommandJobApplication {
  */
 
     @Bean
-    public CommandLineRunner printData(@Qualifier("recommendationsJdbcTemplate") JdbcTemplate jdbcTemplate) {
+    public CommandLineRunner printData(
+            @Qualifier("recommendationsJdbcTemplate") JdbcTemplate jdbcTemplate) {
         return args -> {
+
             System.out.println("\n=== ДАННЫЕ ИЗ БАЗЫ H2 ===");
+
+            try {
+                System.out.println("\n--- ALL TABLES (все схемы) ---");
+                jdbcTemplate.queryForList(
+                        "SELECT TABLE_SCHEMA, TABLE_NAME FROM INFORMATION_SCHEMA.TABLES"
+                ).forEach(System.out::println);
+            } catch (Exception e) {
+                System.out.println("Ошибка при чтении списка таблиц: " + e.getMessage());
+            }
+
             try {
                 System.out.println("\n--- USERS (первые 5) ---");
                 jdbcTemplate.queryForList("SELECT * FROM users LIMIT 5").forEach(System.out::println);
+            } catch (Exception e) {
+                System.out.println("Ошибка USERS: " + e.getMessage());
+            }
 
+            try {
                 System.out.println("\n--- TRANSACTIONS (первые 5) ---");
                 jdbcTemplate.queryForList("SELECT * FROM transactions LIMIT 5").forEach(System.out::println);
-                System.out.println("\n--- ALL TABLES ---");
+
+                System.out.println("\n--- ALL TABLES (PUBLIC) ---");
                 jdbcTemplate.queryForList(
                         "SELECT TABLE_NAME FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = 'PUBLIC'"
                 ).forEach(System.out::println);
+
                 System.out.println("\n--- PRODUCTS COLUMNS ---");
                 jdbcTemplate.queryForList(
                         "SELECT COLUMN_NAME, DATA_TYPE FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'PRODUCTS'"
@@ -49,11 +69,15 @@ public class CommandJobApplication {
                 jdbcTemplate.queryForList(
                         "SELECT COLUMN_NAME, DATA_TYPE FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'TRANSACTIONS'"
                 ).forEach(System.out::println);
+
                 System.out.println("\n--- ТРАНЗАКЦИИ С ID ПОЛЬЗОВАТЕЛЕЙ ---");
-                jdbcTemplate.queryForList("SELECT USER_ID, TYPE, AMOUNT FROM transactions LIMIT 20").forEach(System.out::println);
+                jdbcTemplate.queryForList(
+                        "SELECT USER_ID, TYPE, AMOUNT FROM transactions LIMIT 20"
+                ).forEach(System.out::println);
             } catch (Exception e) {
-                System.out.println("Ошибка при чтении: " + e.getMessage());
+                System.out.println("Ошибка при чтении transactions/products: " + e.getMessage());
             }
+
             System.out.println("=========================\n");
         };
     }
