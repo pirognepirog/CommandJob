@@ -31,4 +31,13 @@ public class UserService {
                 String.class,
                 userId);
     }
+
+    public Optional<String> findUsernameById(UUID userId) {
+        List<String> names = jdbc.query(
+                "SELECT username FROM users WHERE id = ?",
+                (rs, i) -> rs.getString("username"),
+                userId);
+        return names.isEmpty() ? Optional.empty() : Optional.of(names.get(0));
+    }
+
 }
