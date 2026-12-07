@@ -33,8 +33,9 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/management/info").permitAll()
+                        // публичные пути должны идти ДО /rule/**
+                        .requestMatchers("/rule/stats", "/management/clear-caches").permitAll()
                         .requestMatchers("/rule/**").hasRole("ADMIN")
-                        .requestMatchers("/management/clear-caches").hasRole("ADMIN")
                         .requestMatchers("/recommendation/**").authenticated()
                         .anyRequest().authenticated()
                 )

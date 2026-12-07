@@ -59,12 +59,12 @@ public class RecommendationBot extends TelegramLongPollingBot {
                 send(chatId, "Пользователь не найден");
                 return;
             }
-            List<RecommendationDto> recs = recommendationService.getRecommendations(userId.get());
-            if (recs.isEmpty()) {
-                send(chatId, "Пользователь не найден");  // или «нет рекомендаций» — уточните
-                return;
-            }
+
+            // Пользователь найден — всегда отправляем приветствие и заголовок,
+            // список может быть пустым.
             String name = userService.getFullName(userId.get());
+            List<RecommendationDto> recs = recommendationService.getRecommendations(userId.get());
+
             StringBuilder sb = new StringBuilder("Здравствуйте, ").append(name).append("!\n");
             sb.append("Новые продукты для вас:\n");
             for (RecommendationDto r : recs) {
