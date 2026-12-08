@@ -35,6 +35,16 @@ public class SecurityConfig {
                         .requestMatchers("/management/info").permitAll()
                         // публичные пути должны идти ДО /rule/**
                         .requestMatchers("/rule/stats", "/management/clear-caches").permitAll()
+
+                        // РАЗРЕШАЕМ ДОСТУП К SWAGGER UI И OPENAPI
+                        .requestMatchers(
+                                "/v3/api-docs/**",
+                                "/swagger-ui/**",
+                                "/swagger-ui.html",
+                                "/swagger-resources/**",
+                                "/webjars/**"
+                        ).permitAll()
+
                         .requestMatchers("/rule/**").hasRole("ADMIN")
                         .requestMatchers("/recommendation/**").authenticated()
                         .anyRequest().authenticated()
